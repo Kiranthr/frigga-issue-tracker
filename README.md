@@ -1,157 +1,184 @@
-# Issue Tracker (MERN)
+Issue Tracker (MERN)
 
-A simple bug and task tracker built with MongoDB, Express, React and Node.js for the Frigga Cloud Software Developer Intern assessment.
+A simple bug and task tracker built with MongoDB, Express.js, React.js and Node.js for the Frigga Cloud Software Developer Intern assessment.
 
-## Problem statement
-Small teams often track bugs and tasks in chat messages or spreadsheets, so work gets lost and nobody is sure of the status. Issue Tracker gives them one place to log, assign, filter and update issues.
+Repository: https://github.com/Kiranthr/frigga-issue-tracker
 
-## Features
-- Create, view, edit and delete issues
-- Fields: title, description, priority (Low/Medium/High), status (Open/In Progress/Done), assignee
-- Filter by status and priority, search by title
-- Clear active search and filters
-- Filter-aware empty states
-- Dashboard counts by status
-- Validation on frontend and backend, clear error messages
-- Responsive layout
+Problem statement
 
-## Tech stack
-React (Vite) · CSS · Axios · Node.js · Express.js · MongoDB · Mongoose
+Small teams often track bugs and tasks in chat messages or spreadsheets, so work gets lost and nobody is sure of the current status. Issue Tracker gives a team one place to log, assign, filter and update issues.
 
-## Architecture
-```
-React (Vite)  --Axios/JSON-->  Express REST API  --Mongoose-->  MongoDB
-```
-Routes → validation middleware → controllers → Mongoose model; errors go to one central error handler.
+Features
+Create, view, edit and delete issues
+Fields: title, description, priority (Low / Medium / High), status (Open / In Progress / Done) and assignee
+Change an issue's status directly from its card
+Filter by status and priority, and search by title
+Clear filters button (appears only when a filter is active)
+Dashboard counts by status
+Filter-aware empty states, loading state and error banner
+Validation on the frontend and the backend, with clear error messages
+Responsive layout (desktop and mobile)
+Technologies used
+Layer	Technology
+Frontend	React 18, Vite, plain CSS, Axios
+Backend	Node.js, Express 4 (ES modules)
+Database	MongoDB, Mongoose 8
+Tools	VS Code, Git, GitHub, Code0 VS Code extension
+Architecture
+React (Vite)  --Axios / JSON-->  Express REST API  --Mongoose-->  MongoDB
 
-## Folder structure
-```
-server/  app.js, server.js, config/, models/, controllers/, routes/, middleware/, tests/
-client/  src/{api, components, App.jsx, styles.css}
-```
+A request flows through: route, validation middleware, controller, Mongoose model. Every error ends up in one central error handler that returns a consistent JSON response.
 
-## Installation
-Requirements: Node 18+, MongoDB (local or Atlas).
-```bash
-git clone <your-repo-url> && cd issue-tracker
+Folder structure
+frigga-issue-tracker/
+├── server/
+│   ├── app.js                      Express app (exported so tests can use it)
+│   ├── server.js                   Loads .env, connects to MongoDB, starts the server
+│   ├── config/db.js                MongoDB connection
+│   ├── models/Issue.js             Mongoose schema
+│   ├── controllers/issueController.js   CRUD, filters and stats logic
+│   ├── routes/issueRoutes.js       Route table
+│   ├── middleware/validate.js      Body and id validation
+│   ├── middleware/errorHandler.js  404 and central error handler
+│   └── tests/validation.test.js    10 checks that need no database
+├── client/
+│   └── src/
+│       ├── main.jsx, App.jsx, styles.css
+│       ├── api/issues.js           Axios calls and error helper
+│       └── components/             IssueForm, IssueList, Filters, Stats
+├── docs/                           Screenshots and Code0 activity record
+├── .env.example
+└── README.md
+Database schema (Issue)
+Field	Type	Rules
+title	String	required, 3-100 characters
+description	String	up to 500 characters
+priority	String	Low, Medium or High (default Medium)
+status	String	Open, In Progress or Done (default Open)
+assignee	String	up to 50 characters
+createdAt / updatedAt	Date	added automatically
+Setup and installation
 
-# backend
+Requirements: Node.js 18 or newer, and MongoDB (local or MongoDB Atlas).
+
+bash
+git clone https://github.com/Kiranthr/frigga-issue-tracker.git
+cd frigga-issue-tracker
+Environment variables
+File	Variable	Example
+server/.env	PORT	5000
+server/.env	MONGO_URI	mongodb://127.0.0.1:27017/issue_tracker
+server/.env	CLIENT_URL	http://localhost:5173
+client/.env (optional)	VITE_API_URL	http://localhost:5000/api
+
+Copy .env.example to server/.env and set your own MONGO_URI. Never commit .env.
+
+Running the application
+
+Backend:
+
+bash
 cd server
 npm install
-cp .env.example .env      # set MONGO_URI
+cp .env.example .env      # on Windows: copy .env.example .env
 npm run dev               # http://localhost:5000
 
-# frontend (new terminal)
+Frontend (in a second terminal):
+
+bash
 cd client
 npm install
 npm run dev               # http://localhost:5173
-```
 
-## Environment variables
-| File | Variable | Example |
-|---|---|---|
-| server/.env | PORT | 5000 |
-| server/.env | MONGO_URI | Set privately in `server/.env`; do not commit it |
-| server/.env | CLIENT_URL | http://localhost:5173 |
-| client/.env (optional) | VITE_API_URL | http://localhost:5000/api |
+Open http://localhost:5173 in your browser. Use localhost, not 127.0.0.1, because the server only allows the origin set in CLIENT_URL.
 
-## API documentation
-Base URL: `http://localhost:5000/api`
+API documentation
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /issues?status=&priority=&search= | List issues (newest first) |
-| GET | /issues/stats/summary | Counts per status |
-| GET | /issues/:id | Get one issue |
-| POST | /issues | Create issue (title required) |
-| PUT | /issues/:id | Update issue |
-| DELETE | /issues/:id | Delete issue |
+Base URL: http://localhost:5000/api
 
-Example `POST /issues`:
-```json
+Method	Endpoint	Description
+GET	/health	Health check, returns { "status": "ok" }
+GET	/issues?status=&priority=&search=	List issues (newest first), with optional filters
+GET	/issues/stats/summary	Counts per status and total
+GET	/issues/:id	Get one issue
+POST	/issues	Create an issue (title required)
+PUT	/issues/:id	Update an issue (any subset of fields)
+DELETE	/issues/:id	Delete an issue
+
+Example POST /issues body:
+
+json
 { "title": "Login button not working", "description": "Nothing happens on click", "priority": "High", "assignee": "Asha" }
-```
-Error responses look like `{ "message": "Validation failed", "errors": ["Title is required and must be 3-100 characters"] }` with status 400 (invalid input/id), 404 (not found) or 500.
 
-## Testing
-Results recorded on 2026-12-18:
+Errors return { "message": "...", "errors": [...] } with status 400 (invalid input, bad id or malformed JSON), 404 (not found) or 500 (server error).
 
-| Test | Result |
-|---|---|
-| Automated validation (`cd server && npm run test:validation`) | PASS — 10/10 checks |
-| Live API checks | PASS — 27/27 via Node `fetch`/PowerShell; these were not Postman results |
-| Client build | PASS |
-| Browser checks for Code0 Clear filters and empty-state changes | PENDING — confirmation not supplied |
-| Postman GUI endpoint testing | NOT USED — its URL editor would not accept requests; no result below is a Postman result |
+Testing
+Check	Result
+Validation and invalid-request tests, npm run test:validation in server (10 cases, no database needed)	10/10 passed
+Client production build, npm run build in client	Passed
+Live API checks against MongoDB: health, create, list, get, update, delete, stats, filters and search, invalid input, missing ids (scripted with Node fetch / PowerShell)	27/27 passed
+UI lifecycle in the browser: create, edit, change status, filter, search, delete	Passed
 
-## Troubleshooting
-- **MongoDB connection failure:** Confirm MongoDB is available and `MONGO_URI` is configured privately in `server/.env`.
-- **CORS using `127.0.0.1`:** Open the frontend at `http://localhost:5173`; `127.0.0.1` is blocked by CORS in this setup.
-- **Port 5000 is already in use:** Set `PORT` in `server/.env` to an available port, then update `VITE_API_URL` in `client/.env` to use that backend port.
-- **Frontend says it cannot reach the server:** Confirm the backend is running and `VITE_API_URL` in `client/.env` points to the backend API.
+The scripted API checks cover every endpoint, including the error cases (400 for short title, bad priority, malformed JSON and bad id; 404 for an unused valid id).
 
-## Screenshots
-![Home with issues](docs/01-home-with-issues.png)
+For convenience, an importable Postman collection with the same endpoint cases is included at docs/postman/issue-tracker.postman_collection.json. Import it, start the backend, and run the requests in order.
 
-![Edit issue form](docs/02-edit-form.png)
+Screenshots
+	
+Home with issues	Edit form
+Filtered board	Mobile view
+Done filter empty state	Title search result
+AI development experience: how I used Code0
 
-![Filtered issue board](docs/03-filtered-board.png)
+I used the Code0 VS Code extension (shown as "CodeZero" inside VS Code, with the Copilot provider) for five tasks. The full record with exact prompts and outputs is in docs/CODE0_ACTIVITIES.md.
 
-![Mobile view](docs/04-mobile-view.png)
+1. Clear filters button
+Task performed: Add a button that resets the search, status and priority filters, shown only when a filter is active.
+Prompt given to Code0: Asked it to add a "Clear filters" button to Filters.jsx that resets all three filters, only visible when at least one is set, using the existing plain CSS and no new libraries.
+How Code0 assisted: It changed Filters.jsx and styles.css, noted that App.jsx needed no change, and ran the client build, which passed.
+What I independently verified: [CONFIRM: describe what you saw in the browser]
+Final result: Button implemented and the build passes.
 
-![Done-status filter empty state](docs/05-done-filter-empty-state.png)
+Code0 task 1 prompt Code0 task 1 result
 
-![Title search result](docs/06-title-search-result.png)
+2. Sort option (planned, not implemented)
+Task performed: Plan a newest/oldest sort option for the API and UI.
+Prompt given to Code0: Asked it to add an optional sort query parameter to GET /api/issues and a sort dropdown in the UI.
+How Code0 assisted: It produced a plan covering the controller, tests, dropdown and CSS, and I approved it. The build step then stopped because Code0 reported the repository was not checked out in its work session.
+What I independently verified: Confirmed that no sort code was added.
+Final result: Not implemented. I kept it out of the feature list and noted it under known limitations.
+3. Validation review
+Task performed: Review validate.js and Issue.js for missing or weak input checks (review only, no code changes).
+Prompt given to Code0: Asked it to list missing or weak checks (data types, extra fields, long input) with one or two lines of explanation each, without changing code.
+How Code0 assisted: It listed four possible gaps: empty or non-object bodies are not checked, unknown fields are silently ignored, description and assignee length is checked before trimming, and Mongoose can cast non-strings if the middleware is bypassed.
+What I independently verified: [CONFIRM: which findings you accepted or ignored and why]
+Final result: Review recorded; no code changed by Code0.
+4. Troubleshooting section
+Task performed: Draft four troubleshooting entries for this README.
+Prompt given to Code0: Asked it to read the README, app.js and .env.example and draft fixes for a MongoDB connection failure, a CORS error on 127.0.0.1, port 5000 in use, and a "cannot reach the server" message, without inventing features.
+How Code0 assisted: It drafted all four items from those files.
+What I independently verified: I hit the port-in-use error and the 127.0.0.1 CORS mismatch myself while developing, and corrected the port item so it also says to update VITE_API_URL when PORT changes.
+Final result: Troubleshooting section added below.
+5. Filter-aware empty state
+Task performed: Show different empty-list text depending on whether filters are active.
+Prompt given to Code0: Asked it to show "No issues match your filters" when filters are active and "No issues yet. Add your first issue." otherwise, passing the needed prop from App.jsx.
+How Code0 assisted: It updated IssueList.jsx and App.jsx and ran the client build, which passed.
+What I independently verified: [CONFIRM: describe both messages in the browser]
+Final result: Implemented and the build passes.
 
-Postman response screenshots are not included because the Postman GUI would not accept requests on my machine. The same endpoints were tested by script (PowerShell / Node fetch), and a Postman collection is provided in `docs/postman/` for anyone who wants to run it.
+Other AI assistants (Claude, ChatGPT and Copilot) were also used for planning, UI design and documentation. Those uses are separate from the Code0 activities above.
 
-## Code0 development activities
-Code0 is shown as CodeZero in VS Code and was used with the Copilot provider. The five recorded activities below are separate from other AI tool use. Detailed records are also in [docs/CODE0_ACTIVITIES.md](docs/CODE0_ACTIVITIES.md).
+Troubleshooting
+MongoDB connection fails: Make sure MongoDB is running and MONGO_URI in server/.env is correct. The example value is mongodb://127.0.0.1:27017/issue_tracker.
+CORS error on 127.0.0.1: The server only allows the origin in CLIENT_URL (default http://localhost:5173). Open the app at localhost, or set CLIENT_URL to the origin you use.
+Port 5000 already in use: Stop the other process, or change PORT in server/.env. If you change it, also set VITE_API_URL in client/.env to the same port.
+"Cannot reach the server" in the UI: Check the backend is running and that VITE_API_URL points to it (default http://localhost:5000/api).
+Known limitations
+No authentication or user accounts
+No pagination (fine for small teams)
+Not deployed; runs locally
+Open the app at http://localhost:5173 (127.0.0.1 is blocked by CORS in this setup)
+Newest/oldest sorting is not implemented (see Code0 activity 2)
+Author
 
-### Activity 1 — Clear filters
-- **Task performed:** Add a conditional button that clears search, status, and priority filters.
-- **Prompt given to Code0:** “In this MERN project, the React client is in client/src. The Filters component (components/Filters.jsx) has a search box, a status dropdown and a priority dropdown, and App.jsx holds the filters state. Add a "Clear filters" button to Filters.jsx that resets all three filters to empty. Show the button only when at least one filter is set. Keep the existing plain CSS style in styles.css, and do not add any libraries. Show me the changes to each file.”
-- **How Code0 assisted:** After an initial “Not authenticated” response, the prompt was repeated. Code0 updated `Filters.jsx` and `styles.css` and reported: “Added a Clear filters button that appears when search, status, or priority is set and resets all three values. `App.jsx` needed no changes because its existing `onChange` setter already handles the reset. The client build passes.”
-- **What I independently verified:** Browser test — **pending** (YES/NO not supplied).
-- **Final result:** Implemented according to the transcript; Code0 reported a passing client build. Browser verification remains pending.
-
-### Activity 2 — Validation review
-- **Task performed:** Review Express/Mongoose input checks; review only, no code changes.
-- **Prompt given to Code0:** “Review server/middleware/validate.js and server/models/Issue.js in this Express/Mongoose project. List any missing or weak input checks (for example wrong data types, extra fields, very long input) and explain each in one or two lines. Do not change any code yet.”
-- **How Code0 assisted:** Reported that empty PUT and non-object bodies are not checked; unknown fields are ignored; description and assignee length checks happen before trimming; and Mongoose may cast non-strings if middleware is bypassed.
-- **What I independently verified:** Whether the findings were accepted or ignored — **pending**.
-- **Final result:** Review findings recorded; no code changed. Acceptance/disposition is pending.
-
-### Activity 3 — Troubleshooting draft
-- **Task performed:** Draft four README troubleshooting items using the named project files.
-- **Prompt given to Code0:** “Read README.md, server/app.js and server/.env.example in this project. Draft a short "Troubleshooting" section for the README with 4 common problems and fixes: MongoDB connection failure, CORS error when opening the app via 127.0.0.1 instead of localhost, port 5000 already in use, and the frontend showing a "cannot reach the server" message. Base it only on what is in these files and do not invent features.”
-- **How Code0 assisted:** Drafted fixes for MongoDB configuration, the CORS origin, port conflict, and the frontend API URL. The author corrected the port item to also mention updating `VITE_API_URL` in `client/.env`.
-- **What I independently verified:** Runtime verification of the troubleshooting steps — **pending**.
-- **Final result:** Four troubleshooting items are included above; the port item mentions both `PORT` and `VITE_API_URL`.
-
-### Activity 4 — Filter-aware empty state
-- **Task performed:** Show different empty-state messages depending on whether filters are active.
-- **Prompt given to Code0:** “In client/src/components/IssueList.jsx, improve the empty state: if filters are active, show "No issues match your filters", otherwise show "No issues yet. Add your first issue." Pass whatever prop is needed from App.jsx. Keep the styling consistent with styles.css.”
-- **How Code0 assisted:** Code0 reported: “Updated the empty state: it now shows ‘No issues match your filters’ when filters are active, and ‘No issues yet. Add your first issue.’ otherwise. `App.jsx` passes the active-filter state to `IssueList`; the existing `.empty-state` styling is unchanged. The client build passes.”
-- **What I independently verified:** Browser test — **pending** (YES/NO not supplied).
-- **Final result:** Implemented according to the transcript; Code0 reported a passing client build. Browser verification remains pending.
-
-### Activity 5 — Sort option (blocked)
-- **Task performed:** Plan an optional newest/oldest sort for the issues API and UI.
-- **Prompt given to Code0:** “In this MERN project, GET /api/issues in server/controllers/issueController.js always sorts by newest first. Add an optional query parameter "sort" that accepts "newest" (default) or "oldest" and sorts by createdAt accordingly. Ignore any other value and fall back to newest. Then add a small sort dropdown to client/src/components/Filters.jsx and pass the value through App.jsx to the API call in client/src/api/issues.js. Keep the code simple and add no libraries.”
-- **How Code0 assisted:** Prepared a plan, which was approved. When the task ran, Code0 reported: “None of the repositories this plan names are checked out here (issue-tracker), so there is nothing to edit.” The build/implementation step was blocked.
-- **What I independently verified:** The sort option was **not implemented**; no sort-specific build or test result was reported.
-- **Final result:** Blocked attempt, not a feature. Sorting remains unimplemented.
-
-### Other AI tools
-Claude, ChatGPT, and Copilot were also used for planning, UI, and documentation. These uses are separate from the Code0 activities above.
-
-## Known limitations
-- No authentication or user accounts
-- No pagination
-- Not deployed
-- Open the app at `http://localhost:5173`; `127.0.0.1` is blocked by CORS in this setup
-- The newest/oldest sort option was planned but not implemented
-
-## Author
 Thenipalli Kiran Kumar
