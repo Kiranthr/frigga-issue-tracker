@@ -21,6 +21,15 @@ export default function Filters({ filters, onChange }) {
         <option>Medium</option>
         <option>High</option>
       </select>
+      {(filters.search || filters.status || filters.priority) && (
+        <button
+          className="clear-filters"
+          type="button"
+          onClick={() => onChange({ search: '', status: '', priority: '' })}
+        >
+          Clear filters
+        </button>
+      )}
     </div>
   );
 }

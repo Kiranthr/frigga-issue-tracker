@@ -1,10 +1,10 @@
-export default function IssueList({ issues, onEdit, onDelete, onStatusChange }) {
+export default function IssueList({ issues, hasActiveFilters, onEdit, onDelete, onStatusChange }) {
   if (issues.length === 0) {
     return (
       <div className="empty-state">
         <div className="empty-illustration" aria-hidden="true">☀</div>
-        <h3>Nothing on the board yet</h3>
-        <p>Try adjusting your filters, or add an issue to get your team started.</p>
+        <h3>{hasActiveFilters ? 'No issues match your filters' : 'No issues yet. Add your first issue.'}</h3>
+        {hasActiveFilters && <p>Try adjusting your filters.</p>}
       </div>
     );
   }

@@ -203,8 +203,9 @@ button.button-quiet { padding: 10px 13px; }
 .issue-count { display: inline-grid; min-width: 24px; height: 24px; place-items: center; padding: 0 6px; color: #65748b; background: #edf1f7; border-radius: 8px; font: 700 11px 'DM Sans', sans-serif; letter-spacing: 0; }
 .board-caption { color: #8994a5; font-size: 11px; }
 
-.filters { display: grid; grid-template-columns: minmax(160px, 1fr) 145px 145px; gap: 9px; margin-bottom: 14px; }
+.filters { display: grid; grid-template-columns: minmax(160px, 1fr) 145px 145px auto; gap: 9px; margin-bottom: 14px; }
 .filters select { height: 40px; margin: 0; padding: 0 29px 0 11px; color: #69768a; background-color: #fff; font-size: 12px; }
+.filters .clear-filters { height: 40px; padding: 0 12px; white-space: nowrap; }
 .search-field { position: relative; min-width: 0; }
 .search-field > span:first-child { position: absolute; top: 50%; left: 12px; z-index: 1; color: #8d99aa; font-size: 21px; line-height: 1; transform: translateY(-53%); }
 .search-field input { height: 40px; margin: 0; padding: 0 12px 0 37px; font-size: 12px; }
@@ -263,7 +264,7 @@ button.button-quiet { padding: 10px 13px; }
 @media (max-width: 900px) {
   .layout { grid-template-columns: 290px minmax(0, 1fr); gap: 18px; }
   .form { padding: 19px; }
-  .filters { grid-template-columns: minmax(130px, 1fr) 120px 120px; }
+  .filters { grid-template-columns: minmax(130px, 1fr) 120px 120px auto; }
 }
 
 @media (max-width: 700px) {

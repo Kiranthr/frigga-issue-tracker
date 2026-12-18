@@ -114,6 +114,7 @@ export default function App() {
             ) : (
               <IssueList
                 issues={issues}
+                hasActiveFilters={Object.values(filters).some(Boolean)}
                 onEdit={(issue) => {
                   setEditing(issue);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
