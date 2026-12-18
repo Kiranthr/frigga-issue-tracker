@@ -1,0 +1,13 @@
+# Final submission checklist
+- [x] MongoDB connection verified; server printed "MongoDB connected"
+- [ ] Postman: create / list / get / update / delete all work
+- [ ] Postman: invalid inputs return 400, unknown id returns 404
+- [x] UI works end to end (add, edit, status change, delete, filters, search)
+- [x] Screenshots added to docs/ and linked in README
+- [x] Requested endpoint cases verified with a PowerShell fallback (not Postman)
+- [ ] Code0 section filled with REAL activities (3–5)
+- [x] Testing table in README filled with real results (Postman explicitly marked unverified)
+- [x] PROJECT_STATUS.md updated
+- [ ] .env and node_modules NOT committed (`git status` to check)
+- [ ] Public GitHub repo created, code pushed, link works in a private window
+- [ ] Submit the repo link as the assessment asks
